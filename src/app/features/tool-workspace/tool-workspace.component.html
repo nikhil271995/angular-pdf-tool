@@ -4,41 +4,176 @@
 
     <header class="workspace__header">
       <div>
-        <p class="workspace__eyebrow">{{ currentTool.available ? 'Ready to use' : 'Coming soon' }}</p>
+        <p class="workspace__eyebrow">Ready to use</p>
         <h1>{{ currentTool.name }}</h1>
         <p class="workspace__description">{{ currentTool.description }}</p>
       </div>
     </header>
 
-    @if (currentTool.available) {
-      @if (uploadedFile(); as fileState) {
-        <div class="workspace__file-bar">
-          <div>
-            <strong>{{ fileState.name }}</strong>
-            <span>{{ formatFileSize(fileState.size) }}</span>
-          </div>
-          <button type="button" class="workspace__clear" (click)="clearFile()">
-            Remove file
-          </button>
-        </div>
-
-        <app-pdf-preview [src]="fileState.blobUrl" [fileName]="fileState.name" />
-
-        <div class="workspace__actions">
-          <p>Tool actions for {{ currentTool.name }} will appear here as processing features are added.</p>
-        </div>
-      } @else {
-        <app-upload-zone (fileSelected)="onFileSelected($event)" />
-      }
+    @if (uploadedFiles().length === 0) {
+      <app-upload-zone
+        [inputType]="currentTool.inputType"
+        [multiple]="currentTool.multipleFiles"
+        [title]="uploadTitle()"
+        [buttonLabel]="uploadButtonLabel()"
+        (filesSelected)="onFilesSelected($event)"
+      />
     } @else {
-      <div class="workspace__coming-soon">
-        <h2>This tool is on the roadmap</h2>
-        <p>
-          The upload and preview foundation is ready. {{ currentTool.name }} processing will plug into
-          this workspace next.
-        </p>
-        <a routerLink="/tool/view-pdf">Try View PDF instead</a>
+      <div class="workspace__files">
+        @for (file of uploadedFiles(); track file.name; let index = $index) {
+          <div class="workspace__file-bar">
+            <div>
+              <strong>{{ file.name }}</strong>
+              <span>{{ formatFileSize(file.size) }}</span>
+            </div>
+            <button type="button" class="workspace__clear" (click)="removeFile(index)">
+              Remove
+            </button>
+          </div>
+        }
+
+        @if (currentTool.multipleFiles) {
+          <app-upload-zone
+            [inputType]="currentTool.inputType"
+            [multiple]="true"
+            title="Add more PDF files"
+            subtitle="Upload additional files to include in the merge"
+            buttonLabel="Add PDF files"
+            (filesSelected)="onFilesSelected($event)"
+          />
+        } @else {
+          <button type="button" class="workspace__reset" (click)="clearFiles()">
+            Choose a different file
+          </button>
+        }
       </div>
+
+      @if (showProcessPanel()) {
+        <section class="workspace__panel">
+          @switch (currentTool.id) {
+            @case ('split-pdf') {
+              <h2>Split options</h2>
+              <label class="workspace__field">
+                <input
+                  type="radio"
+                  name="splitMode"
+                  [checked]="splitMode() === 'all'"
+                  (change)="splitMode.set('all')"
+                />
+                Split into separate pages (ZIP download)
+              </label>
+              <label class="workspace__field">
+                <input
+                  type="radio"
+                  name="splitMode"
+                  [checked]="splitMode() === 'range'"
+                  (change)="splitMode.set('range')"
+                />
+                Extract page range
+              </label>
+              @if (splitMode() === 'range') {
+                <div class="workspace__range">
+                  <label>
+                    From page
+                    <input
+                      type="number"
+                      min="1"
+                      [ngModel]="rangeStart()"
+                      (ngModelChange)="rangeStart.set($event)"
+                    />
+                  </label>
+                  <label>
+                    To page
+                    <input
+                      type="number"
+                      min="1"
+                      [ngModel]="rangeEnd()"
+                      (ngModelChange)="rangeEnd.set($event)"
+                    />
+                  </label>
+                </div>
+              }
+            }
+            @case ('rotate-pdf') {
+              <h2>Rotation</h2>
+              <label class="workspace__field">
+                <span>Rotate all pages clockwise by</span>
+                <select [ngModel]="rotation()" (ngModelChange)="rotation.set($event)">
+                  <option [ngValue]="90">90°</option>
+                  <option [ngValue]="180">180°</option>
+                  <option [ngValue]="270">270°</option>
+                </select>
+              </label>
+            }
+            @case ('protect-pdf') {
+              <h2>Password protection</h2>
+              <label class="workspace__field">
+                <span>Password</span>
+                <input type="password" [ngModel]="password()" (ngModelChange)="password.set($event)" />
+              </label>
+              <label class="workspace__field">
+                <span>Confirm password</span>
+                <input
+                  type="password"
+                  [ngModel]="confirmPassword()"
+                  (ngModelChange)="confirmPassword.set($event)"
+                />
+              </label>
+            }
+            @case ('merge-pdf') {
+              <h2>Merge order</h2>
+              <p>Files will be merged in the order shown above. Remove and re-add files to reorder.</p>
+            }
+            @case ('compress-pdf') {
+              <h2>Compression</h2>
+              <p>Optimizes the PDF structure to reduce file size while preserving content.</p>
+            }
+            @case ('pdf-to-word') {
+              <h2>Conversion</h2>
+              <p>Extracts text from the PDF and creates an editable Word document.</p>
+            }
+            @case ('word-to-pdf') {
+              <h2>Conversion</h2>
+              <p>Converts your Word document into a PDF file.</p>
+            }
+          }
+
+          <button
+            type="button"
+            class="workspace__process"
+            [disabled]="processing()"
+            (click)="processTool()"
+          >
+            {{ processing() ? 'Processing…' : currentTool.name }}
+          </button>
+        </section>
+      }
+
+      @if (errorMessage()) {
+        <p class="workspace__error">{{ errorMessage() }}</p>
+      }
+
+      @if (result(); as processedResult) {
+        <section class="workspace__result">
+          <div class="workspace__result-bar">
+            <div>
+              <strong>{{ processedResult.fileName }}</strong>
+              <span>{{ formatFileSize(processedResult.blob.size) }}</span>
+            </div>
+            <button type="button" class="workspace__download" (click)="downloadResult()">
+              Download
+            </button>
+          </div>
+
+          @if (!processedResult.previewable) {
+            <p class="workspace__result-note">Your file is ready to download.</p>
+          }
+        </section>
+      }
+
+      @if (previewSource(); as previewUrl) {
+        <app-pdf-preview [src]="previewUrl" />
+      }
     }
   </section>
 } @else {

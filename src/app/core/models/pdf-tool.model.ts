@@ -5,6 +5,8 @@ export type PdfToolCategoryId =
   | 'edit'
   | 'security';
 
+export type PdfToolInputType = 'pdf' | 'docx';
+
 export interface PdfToolCategory {
   id: PdfToolCategoryId;
   label: string;
@@ -20,6 +22,9 @@ export interface PdfTool {
   route: string;
   available: boolean;
   accentClass: string;
+  inputType: PdfToolInputType;
+  multipleFiles: boolean;
+  supportsPreview: boolean;
 }
 
 export interface PdfFileState {
@@ -27,4 +32,12 @@ export interface PdfFileState {
   blobUrl: string;
   name: string;
   size: number;
+}
+
+export type SplitMode = 'all' | 'range';
+
+export interface ToolProcessResult {
+  blob: Blob;
+  fileName: string;
+  previewable: boolean;
 }

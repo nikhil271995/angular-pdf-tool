@@ -6,8 +6,8 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender,
   },
   {
-    path: 'tool/:toolId',
-    renderMode: RenderMode.Server,
+    path: 'tool/**',
+    renderMode: RenderMode.Client,
   },
   {
     path: '**',

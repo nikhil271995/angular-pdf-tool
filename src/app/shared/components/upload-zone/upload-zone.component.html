@@ -13,7 +13,8 @@
   <input
     #fileInput
     type="file"
-    accept="application/pdf,.pdf"
+    [accept]="acceptAttribute()"
+    [multiple]="multiple()"
     hidden
     (change)="onFileInputChange($event)"
   />
@@ -29,10 +30,10 @@
   </div>
 
   <div class="upload-zone__content">
-    <h2 class="upload-zone__title">Drop your PDF here</h2>
-    <p class="upload-zone__subtitle">or click to browse files from your device</p>
+    <h2 class="upload-zone__title">{{ title() }}</h2>
+    <p class="upload-zone__subtitle">{{ subtitle() }}</p>
     <button type="button" class="upload-zone__button" (click)="$event.stopPropagation(); openFilePicker()">
-      Select PDF file
+      {{ buttonLabel() }}
     </button>
   </div>
 </section>

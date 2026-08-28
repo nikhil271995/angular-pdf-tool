@@ -3,28 +3,48 @@ import { PdfFileState } from '../models/pdf-tool.model';
 
 @Injectable({ providedIn: 'root' })
 export class PdfFileService {
-  private readonly fileState = signal<PdfFileState | null>(null);
+  private readonly filesState = signal<PdfFileState[]>([]);
 
-  readonly file = this.fileState.asReadonly();
+  readonly files = this.filesState.asReadonly();
 
-  setFile(file: File): void {
+  setFiles(files: File[]): void {
     this.clear();
+    this.filesState.set(files.map((file) => this.createFileState(file)));
+  }
 
-    this.fileState.set({
-      file,
-      blobUrl: URL.createObjectURL(file),
-      name: file.name,
-      size: file.size,
+  addFiles(files: File[]): void {
+    const next = files.map((file) => this.createFileState(file));
+    this.filesState.update((current) => [...current, ...next]);
+  }
+
+  removeFile(index: number): void {
+    this.filesState.update((current) => {
+      const target = current[index];
+
+      if (target?.blobUrl) {
+        URL.revokeObjectURL(target.blobUrl);
+      }
+
+      return current.filter((_, fileIndex) => fileIndex !== index);
     });
   }
 
   clear(): void {
-    const current = this.fileState();
-
-    if (current?.blobUrl) {
-      URL.revokeObjectURL(current.blobUrl);
+    for (const file of this.filesState()) {
+      if (file.blobUrl) {
+        URL.revokeObjectURL(file.blobUrl);
+      }
     }
 
-    this.fileState.set(null);
+    this.filesState.set([]);
+  }
+
+  private createFileState(file: File): PdfFileState {
+    return {
+      file,
+      blobUrl: URL.createObjectURL(file),
+      name: file.name,
+      size: file.size,
+    };
   }
 }
