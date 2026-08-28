@@ -1,0 +1,28 @@
+.pdf-preview {
+  min-height: 36rem;
+  height: calc(100vh - 18rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #525659;
+}
+
+.pdf-preview--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  background: var(--color-muted);
+}
+
+.pdf-preview ngx-extended-pdf-viewer {
+  display: block;
+  height: 100%;
+}
+
+@media (max-width: 768px) {
+  .pdf-preview {
+    min-height: 24rem;
+    height: calc(100vh - 14rem);
+  }
+}

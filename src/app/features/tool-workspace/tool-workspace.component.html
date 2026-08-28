@@ -1,0 +1,50 @@
+@if (tool(); as currentTool) {
+  <section class="workspace">
+    <a routerLink="/" class="workspace__back">← All tools</a>
+
+    <header class="workspace__header">
+      <div>
+        <p class="workspace__eyebrow">{{ currentTool.available ? 'Ready to use' : 'Coming soon' }}</p>
+        <h1>{{ currentTool.name }}</h1>
+        <p class="workspace__description">{{ currentTool.description }}</p>
+      </div>
+    </header>
+
+    @if (currentTool.available) {
+      @if (uploadedFile(); as fileState) {
+        <div class="workspace__file-bar">
+          <div>
+            <strong>{{ fileState.name }}</strong>
+            <span>{{ formatFileSize(fileState.size) }}</span>
+          </div>
+          <button type="button" class="workspace__clear" (click)="clearFile()">
+            Remove file
+          </button>
+        </div>
+
+        <app-pdf-preview [src]="fileState.blobUrl" [fileName]="fileState.name" />
+
+        <div class="workspace__actions">
+          <p>Tool actions for {{ currentTool.name }} will appear here as processing features are added.</p>
+        </div>
+      } @else {
+        <app-upload-zone (fileSelected)="onFileSelected($event)" />
+      }
+    } @else {
+      <div class="workspace__coming-soon">
+        <h2>This tool is on the roadmap</h2>
+        <p>
+          The upload and preview foundation is ready. {{ currentTool.name }} processing will plug into
+          this workspace next.
+        </p>
+        <a routerLink="/tool/view-pdf">Try View PDF instead</a>
+      </div>
+    }
+  </section>
+} @else {
+  <section class="workspace workspace--missing">
+    <h1>Tool not found</h1>
+    <p>The PDF tool you requested does not exist.</p>
+    <a routerLink="/">Back to all tools</a>
+  </section>
+}

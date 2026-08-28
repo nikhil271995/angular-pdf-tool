@@ -1,0 +1,19 @@
+@if (isBrowser) {
+  <div class="pdf-preview">
+    <ngx-extended-pdf-viewer
+      [src]="src()"
+      [textLayer]="true"
+      [showHandToolButton]="true"
+      [showPresentationModeButton]="true"
+      [showDownloadButton]="true"
+      [showPrintButton]="true"
+      [showOpenFileButton]="false"
+      height="100%"
+      (pagesLoaded)="onPagesLoaded()"
+    />
+  </div>
+} @else {
+  <div class="pdf-preview pdf-preview--placeholder">
+    <p>PDF preview loads in the browser after upload.</p>
+  </div>
+}

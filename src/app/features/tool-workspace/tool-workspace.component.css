@@ -1,0 +1,120 @@
+.workspace {
+  padding: 1rem 0 2.5rem;
+}
+
+.workspace__back {
+  display: inline-flex;
+  margin-bottom: 1rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.workspace__back:hover {
+  color: var(--color-brand);
+}
+
+.workspace__header {
+  margin-bottom: 1.25rem;
+}
+
+.workspace__eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+}
+
+.workspace__header h1 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  color: var(--color-text);
+}
+
+.workspace__description {
+  margin: 0;
+  max-width: 42rem;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+.workspace__file-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  background: white;
+}
+
+.workspace__file-bar strong {
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.workspace__file-bar span {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.workspace__clear {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.55rem 0.95rem;
+  background: var(--color-muted);
+  color: var(--color-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace__clear:hover {
+  background: color-mix(in srgb, var(--color-brand) 12%, var(--color-muted));
+}
+
+.workspace__actions {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 0.85rem;
+  background: var(--color-muted);
+  color: var(--color-text-muted);
+}
+
+.workspace__coming-soon,
+.workspace--missing {
+  padding: 2rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 1rem;
+  background: white;
+  text-align: center;
+}
+
+.workspace__coming-soon h2,
+.workspace--missing h1 {
+  margin: 0 0 0.5rem;
+  color: var(--color-text);
+}
+
+.workspace__coming-soon p,
+.workspace--missing p {
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+}
+
+.workspace__coming-soon a,
+.workspace--missing a {
+  color: var(--color-brand);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .workspace__file-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

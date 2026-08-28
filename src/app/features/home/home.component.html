@@ -1,0 +1,44 @@
+<section class="hero">
+  <div class="hero__content">
+    <p class="hero__eyebrow">Online PDF tools</p>
+    <h1 class="hero__title">Every tool you need to work with PDFs in one place</h1>
+    <p class="hero__subtitle">
+      Upload, preview, and process PDF files with a fast, responsive experience inspired by
+      modern PDF tool suites.
+    </p>
+
+    <label class="hero__search">
+      <span class="sr-only">Search PDF tools</span>
+      <input
+        type="search"
+        placeholder="Search tools (merge, compress, view...)"
+        [value]="searchQuery()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </label>
+  </div>
+</section>
+
+@for (category of filteredCategories(); track category.id) {
+  @if (getToolsForCategory(category.id).length > 0) {
+    <section class="tool-section">
+      <div class="tool-section__header">
+        <h2>{{ category.label }}</h2>
+        <p>{{ category.description }}</p>
+      </div>
+
+      <div class="tool-grid">
+        @for (tool of getToolsForCategory(category.id); track tool.id) {
+          <app-tool-card [tool]="tool" />
+        }
+      </div>
+    </section>
+  }
+}
+
+@if (filteredCategories().length === 0) {
+  <section class="empty-state">
+    <h2>No tools found</h2>
+    <p>Try a different search term or browse all available tools.</p>
+  </section>
+}

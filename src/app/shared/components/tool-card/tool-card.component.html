@@ -1,0 +1,37 @@
+@let currentTool = tool();
+
+@if (currentTool.available) {
+  <a
+    [routerLink]="currentTool.route"
+    class="tool-card group"
+    [class]="currentTool.accentClass"
+  >
+    <div class="tool-card__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <path [attr.d]="iconPath(currentTool.icon)" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+
+    <div class="tool-card__body">
+      <h3 class="tool-card__title">{{ currentTool.name }}</h3>
+      <p class="tool-card__description">{{ currentTool.description }}</p>
+    </div>
+
+    <span class="tool-card__arrow" aria-hidden="true">→</span>
+  </a>
+} @else {
+  <article class="tool-card tool-card--disabled group" [class]="currentTool.accentClass">
+    <div class="tool-card__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <path [attr.d]="iconPath(currentTool.icon)" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+
+    <div class="tool-card__body">
+      <h3 class="tool-card__title">{{ currentTool.name }}</h3>
+      <p class="tool-card__description">{{ currentTool.description }}</p>
+    </div>
+
+    <span class="tool-card__badge">Coming soon</span>
+  </article>
+}

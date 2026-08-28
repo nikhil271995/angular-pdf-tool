@@ -1,0 +1,117 @@
+.tool-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 10.5rem;
+  padding: 1.35rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+  text-decoration: none;
+  color: inherit;
+}
+
+.tool-card:hover:not(.tool-card--disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: color-mix(in srgb, var(--tool-accent) 35%, var(--color-border));
+}
+
+.tool-card--disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.tool-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--tool-accent) 12%, white);
+  color: var(--tool-accent);
+}
+
+.tool-card__icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.tool-card__body {
+  flex: 1;
+}
+
+.tool-card__title {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.tool-card__description {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.tool-card__badge {
+  align-self: flex-start;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: var(--color-muted);
+  color: var(--color-text-muted);
+}
+
+.tool-card__arrow {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  font-size: 1.1rem;
+  color: var(--tool-accent);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.tool-card:hover .tool-card__arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.tool-accent-red {
+  --tool-accent: #e5322d;
+}
+
+.tool-accent-orange {
+  --tool-accent: #f58220;
+}
+
+.tool-accent-green {
+  --tool-accent: #27ae60;
+}
+
+.tool-accent-blue {
+  --tool-accent: #3498db;
+}
+
+.tool-accent-purple {
+  --tool-accent: #8e44ad;
+}
+
+.tool-accent-teal {
+  --tool-accent: #16a085;
+}

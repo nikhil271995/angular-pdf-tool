@@ -1,0 +1,38 @@
+<section
+  class="upload-zone"
+  [class.upload-zone--active]="dragActive()"
+  (click)="openFilePicker()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
+  role="button"
+  tabindex="0"
+  (keydown.enter)="openFilePicker()"
+  (keydown.space)="$event.preventDefault(); openFilePicker()"
+>
+  <input
+    #fileInput
+    type="file"
+    accept="application/pdf,.pdf"
+    hidden
+    (change)="onFileInputChange($event)"
+  />
+
+  <div class="upload-zone__icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+      <path
+        d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </div>
+
+  <div class="upload-zone__content">
+    <h2 class="upload-zone__title">Drop your PDF here</h2>
+    <p class="upload-zone__subtitle">or click to browse files from your device</p>
+    <button type="button" class="upload-zone__button" (click)="$event.stopPropagation(); openFilePicker()">
+      Select PDF file
+    </button>
+  </div>
+</section>
