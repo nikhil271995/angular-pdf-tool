@@ -4,7 +4,6 @@ import { OrganizePageState } from '../../../core/models/pdf-tool.model';
 @Component({
   selector: 'app-page-organizer',
   templateUrl: './page-organizer.component.html',
-  styleUrl: './page-organizer.component.css',
 })
 export class PageOrganizerComponent {
   readonly pages = input.required<OrganizePageState[]>();

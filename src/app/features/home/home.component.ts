@@ -10,7 +10,6 @@ import { PdfToolCategoryId } from '../../core/models/pdf-tool.model';
   selector: 'app-home',
   imports: [ToolCardComponent],
   templateUrl: './home.component.html',
-  styleUrl: './home.component.css',
 })
 export class HomeComponent {
   protected readonly categories = PDF_TOOL_CATEGORIES;

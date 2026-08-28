@@ -1,5 +1,5 @@
 @if (isBrowser) {
-  <div class="pdf-preview">
+  <div class="overflow-hidden rounded-lg border border-adobe-gray-300 bg-[#525659] shadow-adobe-lg">
     <ngx-extended-pdf-viewer
       [src]="src()"
       [textLayer]="true"
@@ -13,7 +13,7 @@
     />
   </div>
 } @else {
-  <div class="pdf-preview pdf-preview--placeholder">
-    <p>PDF preview loads in the browser after upload.</p>
+  <div class="flex h-64 items-center justify-center rounded-lg border border-adobe-gray-200 bg-adobe-gray-50 text-sm text-adobe-gray-500">
+    PDF preview loads in the browser.
   </div>
 }

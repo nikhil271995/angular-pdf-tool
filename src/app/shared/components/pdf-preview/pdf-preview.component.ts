@@ -12,7 +12,7 @@ import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
   selector: 'app-pdf-preview',
   imports: [NgxExtendedPdfViewerModule],
   templateUrl: './pdf-preview.component.html',
-  styleUrl: './pdf-preview.component.css',
+  host: { class: 'block min-h-[32rem] lg:min-h-[calc(100vh-12rem)]' },
 })
 export class PdfPreviewComponent {
   private readonly platformId = inject(PLATFORM_ID);

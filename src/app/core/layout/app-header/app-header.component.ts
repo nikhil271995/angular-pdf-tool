@@ -5,6 +5,5 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   selector: 'app-header',
   imports: [RouterLink, RouterLinkActive],
   templateUrl: './app-header.component.html',
-  styleUrl: './app-header.component.css',
 })
 export class AppHeaderComponent {}

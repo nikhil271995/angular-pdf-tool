@@ -29,7 +29,6 @@ import { downloadBlob, formatFileSize } from '../../core/utils/file-download.uti
     PageOrganizerComponent,
   ],
   templateUrl: './tool-workspace.component.html',
-  styleUrl: './tool-workspace.component.css',
 })
 export class ToolWorkspaceComponent implements OnDestroy {
   private readonly route = inject(ActivatedRoute);

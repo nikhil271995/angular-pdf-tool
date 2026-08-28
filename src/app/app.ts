@@ -7,6 +7,5 @@ import { AppFooterComponent } from './core/layout/app-footer/app-footer.componen
   selector: 'app-root',
   imports: [RouterOutlet, AppHeaderComponent, AppFooterComponent],
   templateUrl: './app.html',
-  styleUrl: './app.css',
 })
 export class App {}

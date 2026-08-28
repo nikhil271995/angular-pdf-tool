@@ -11,16 +11,15 @@ import { PdfToolInputType } from '../../../core/models/pdf-tool.model';
 @Component({
   selector: 'app-upload-zone',
   templateUrl: './upload-zone.component.html',
-  styleUrl: './upload-zone.component.css',
 })
 export class UploadZoneComponent {
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
 
   readonly inputType = input<PdfToolInputType>('pdf');
   readonly multiple = input(false);
-  readonly title = input('Drop your PDF here');
-  readonly subtitle = input('or click to browse files from your device');
-  readonly buttonLabel = input('Select PDF file');
+  readonly title = input('Select a file to get started');
+  readonly subtitle = input('or drag and drop here');
+  readonly buttonLabel = input('Select file');
 
   readonly filesSelected = output<File[]>();
   readonly dragActive = signal(false);
