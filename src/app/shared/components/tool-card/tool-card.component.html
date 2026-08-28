@@ -1,0 +1,40 @@
+@let currentTool = tool();
+
+@if (currentTool.available) {
+  <a
+    [routerLink]="currentTool.route"
+    class="group flex flex-col gap-3 rounded-lg border border-adobe-gray-200 bg-white p-4 no-underline shadow-adobe transition hover:border-adobe-red/40 hover:shadow-adobe-lg"
+  >
+    <div
+      class="flex size-10 items-center justify-center rounded-md bg-adobe-gray-100 text-adobe-red transition group-hover:bg-adobe-red/10"
+      aria-hidden="true"
+    >
+      <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <path [attr.d]="iconPath(currentTool.icon)" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <div>
+      <h3 class="text-sm font-semibold text-adobe-gray-900">{{ currentTool.name }}</h3>
+      <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-adobe-gray-500">
+        {{ currentTool.description }}
+      </p>
+    </div>
+  </a>
+} @else {
+  <article
+    class="flex flex-col gap-3 rounded-lg border border-adobe-gray-200 bg-adobe-gray-50 p-4 opacity-60"
+  >
+    <div class="flex size-10 items-center justify-center rounded-md bg-adobe-gray-200 text-adobe-gray-500" aria-hidden="true">
+      <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <path [attr.d]="iconPath(currentTool.icon)" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <div>
+      <h3 class="text-sm font-semibold text-adobe-gray-700">{{ currentTool.name }}</h3>
+      <p class="mt-1 line-clamp-2 text-xs text-adobe-gray-500">{{ currentTool.description }}</p>
+    </div>
+    <span class="self-start rounded bg-adobe-gray-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-adobe-gray-500">
+      Soon
+    </span>
+  </article>
+}

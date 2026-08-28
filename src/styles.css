@@ -1,3 +1,40 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+@source './app/**/*.{html,ts}';
+@source './index.html';
+
+@theme {
+  --color-adobe-red: #eb1000;
+  --color-adobe-red-hover: #d10000;
+  --color-adobe-dark: #1e1e1e;
+  --color-adobe-charcoal: #2c2c2c;
+  --color-adobe-gray-50: #fafafa;
+  --color-adobe-gray-100: #f5f5f5;
+  --color-adobe-gray-200: #eaeaea;
+  --color-adobe-gray-300: #d5d5d5;
+  --color-adobe-gray-500: #6e6e6e;
+  --color-adobe-gray-700: #464646;
+  --color-adobe-gray-900: #2c2c2c;
+  --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --shadow-adobe: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --shadow-adobe-lg: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-adobe-gray-100);
+    font-family: var(--font-sans);
+    color: var(--color-adobe-gray-900);
+  }
+
+  svg.icon {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+}

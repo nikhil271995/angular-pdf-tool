@@ -1,0 +1,48 @@
+<section
+  class="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-12 transition"
+  [class]="
+    dragActive()
+      ? 'border-adobe-red bg-adobe-red/5'
+      : 'border-adobe-gray-300 bg-white hover:border-adobe-red/50 hover:bg-adobe-gray-50'
+  "
+  (click)="openFilePicker()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
+  role="button"
+  tabindex="0"
+  (keydown.enter)="openFilePicker()"
+  (keydown.space)="$event.preventDefault(); openFilePicker()"
+>
+  <input
+    #fileInput
+    type="file"
+    [accept]="acceptAttribute()"
+    [multiple]="multiple()"
+    hidden
+    (change)="onFileInputChange($event)"
+  />
+
+  <div
+    class="mb-4 flex size-14 items-center justify-center rounded-full bg-adobe-gray-100 text-adobe-red"
+    aria-hidden="true"
+  >
+    <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+      <path
+        d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </div>
+
+  <h2 class="mb-1 text-base font-semibold text-adobe-gray-900">{{ title() }}</h2>
+  <p class="mb-5 text-sm text-adobe-gray-500">{{ subtitle() }}</p>
+  <button
+    type="button"
+    class="rounded-md bg-adobe-red px-5 py-2 text-sm font-semibold text-white transition hover:bg-adobe-red-hover"
+    (click)="$event.stopPropagation(); openFilePicker()"
+  >
+    {{ buttonLabel() }}
+  </button>
+</section>

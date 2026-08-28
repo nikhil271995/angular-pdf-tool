@@ -1,0 +1,45 @@
+<header class="sticky top-0 z-50 border-b border-black/20 bg-adobe-dark text-white shadow-sm">
+  <div class="mx-auto flex h-12 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+    <a routerLink="/" class="flex items-center gap-2.5 no-underline" aria-label="PDF Tools home">
+      <span
+        class="flex size-7 items-center justify-center rounded bg-adobe-red text-[10px] font-bold tracking-wider text-white"
+        aria-hidden="true"
+      >
+        PDF
+      </span>
+      <span class="text-sm font-semibold tracking-tight text-white">Acrobat PDF Tools</span>
+    </a>
+
+    <nav class="flex items-center gap-1 text-sm" aria-label="Main navigation">
+      <a
+        routerLink="/"
+        routerLinkActive="bg-white/10 text-white"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="rounded px-3 py-1.5 font-medium text-neutral-300 no-underline transition hover:bg-white/10 hover:text-white"
+      >
+        Tools
+      </a>
+      <a
+        routerLink="/tool/organize-pdf"
+        routerLinkActive="bg-white/10 text-white"
+        class="hidden rounded px-3 py-1.5 font-medium text-neutral-300 no-underline transition hover:bg-white/10 hover:text-white sm:inline"
+      >
+        Organize
+      </a>
+      <a
+        routerLink="/tool/compress-pdf"
+        routerLinkActive="bg-white/10 text-white"
+        class="hidden rounded px-3 py-1.5 font-medium text-neutral-300 no-underline transition hover:bg-white/10 hover:text-white sm:inline"
+      >
+        Compress
+      </a>
+      <a
+        routerLink="/tool/view-pdf"
+        routerLinkActive="bg-white/10 text-white"
+        class="rounded px-3 py-1.5 font-medium text-neutral-300 no-underline transition hover:bg-white/10 hover:text-white"
+      >
+        View
+      </a>
+    </nav>
+  </div>
+</header>

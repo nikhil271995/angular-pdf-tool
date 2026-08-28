@@ -1,0 +1,59 @@
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+  <!-- Hero -->
+  <section class="mb-10 border-b border-adobe-gray-200 pb-8">
+    <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-adobe-red">Adobe PDF Tools</p>
+    <h1 class="mb-3 max-w-2xl text-3xl font-semibold tracking-tight text-adobe-gray-900 sm:text-4xl">
+      Do more with PDFs
+    </h1>
+    <p class="mb-6 max-w-xl text-base text-adobe-gray-500">
+      Organize, compress, convert, and preview documents — all in your browser.
+    </p>
+
+    <label class="relative block max-w-md">
+      <span class="sr-only">Search PDF tools</span>
+      <svg
+        class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-adobe-gray-500"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
+      </svg>
+      <input
+        type="search"
+        placeholder="Search tools…"
+        class="w-full rounded-md border border-adobe-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-adobe-gray-900 shadow-adobe outline-none transition placeholder:text-adobe-gray-500 focus:border-adobe-red focus:ring-2 focus:ring-adobe-red/20"
+        [value]="searchQuery()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </label>
+  </section>
+
+  <!-- Tool categories -->
+  @for (category of filteredCategories(); track category.id) {
+    @if (getToolsForCategory(category.id).length > 0) {
+      <section class="mb-10">
+        <div class="mb-4">
+          <h2 class="text-lg font-semibold text-adobe-gray-900">{{ category.label }}</h2>
+          <p class="mt-0.5 text-sm text-adobe-gray-500">{{ category.description }}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          @for (tool of getToolsForCategory(category.id); track tool.id) {
+            <app-tool-card [tool]="tool" />
+          }
+        </div>
+      </section>
+    }
+  }
+
+  @if (filteredCategories().length === 0) {
+    <section class="rounded-lg border border-dashed border-adobe-gray-300 bg-white py-16 text-center">
+      <p class="text-base font-medium text-adobe-gray-900">No tools found</p>
+      <p class="mt-1 text-sm text-adobe-gray-500">Try a different search term.</p>
+    </section>
+  }
+</div>

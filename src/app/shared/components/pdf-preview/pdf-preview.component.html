@@ -1,0 +1,19 @@
+@if (isBrowser) {
+  <div class="overflow-hidden rounded-lg border border-adobe-gray-300 bg-[#525659] shadow-adobe-lg">
+    <ngx-extended-pdf-viewer
+      [src]="src()"
+      [textLayer]="true"
+      [showHandToolButton]="true"
+      [showPresentationModeButton]="true"
+      [showDownloadButton]="true"
+      [showPrintButton]="true"
+      [showOpenFileButton]="false"
+      height="100%"
+      (pagesLoaded)="onPagesLoaded()"
+    />
+  </div>
+} @else {
+  <div class="flex h-64 items-center justify-center rounded-lg border border-adobe-gray-200 bg-adobe-gray-50 text-sm text-adobe-gray-500">
+    PDF preview loads in the browser.
+  </div>
+}
