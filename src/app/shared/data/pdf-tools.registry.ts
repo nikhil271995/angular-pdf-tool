@@ -30,6 +30,20 @@ export const PDF_TOOL_CATEGORIES: PdfToolCategory[] = [
 
 export const PDF_TOOLS: PdfTool[] = [
   {
+    id: 'organize-pdf',
+    name: 'Organize PDF',
+    description: 'Reorder, delete, and rotate pages with thumbnail preview',
+    category: 'organize',
+    icon: 'grid',
+    route: '/tool/organize-pdf',
+    available: true,
+    accentClass: 'tool-accent-red',
+    inputType: 'pdf',
+    multipleFiles: false,
+    supportsPreview: true,
+    usesPageOrganizer: true,
+  },
+  {
     id: 'merge-pdf',
     name: 'Merge PDF',
     description: 'Combine multiple PDFs into one document',
@@ -58,7 +72,7 @@ export const PDF_TOOLS: PdfTool[] = [
   {
     id: 'compress-pdf',
     name: 'Compress PDF',
-    description: 'Reduce PDF file size while keeping quality',
+    description: 'Adobe-style optimization with quality presets from high to smallest',
     category: 'optimize',
     icon: 'minimize',
     route: '/tool/compress-pdf',

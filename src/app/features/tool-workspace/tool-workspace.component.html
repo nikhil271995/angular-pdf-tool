@@ -48,6 +48,14 @@
         }
       </div>
 
+      @if (currentTool.usesPageOrganizer) {
+        <app-page-organizer
+          [pages]="organizePages()"
+          [loading]="loadingPages()"
+          (pagesChange)="onOrganizePagesChange($event)"
+        />
+      }
+
       @if (showProcessPanel()) {
         <section class="workspace__panel">
           @switch (currentTool.id) {
@@ -104,6 +112,9 @@
                   <option [ngValue]="270">270°</option>
                 </select>
               </label>
+              <p class="workspace__hint">
+                For per-page rotation, use <a routerLink="/tool/organize-pdf">Organize PDF</a>.
+              </p>
             }
             @case ('protect-pdf') {
               <h2>Password protection</h2>
@@ -125,8 +136,33 @@
               <p>Files will be merged in the order shown above. Remove and re-add files to reorder.</p>
             }
             @case ('compress-pdf') {
-              <h2>Compression</h2>
-              <p>Optimizes the PDF structure to reduce file size while preserving content.</p>
+              <h2>Compression quality</h2>
+              <p class="workspace__hint">
+                Adobe-style optimization re-renders pages at the selected quality to reduce file size.
+              </p>
+              <div class="workspace__presets">
+                @for (preset of compressionPresets; track preset.id) {
+                  <label class="workspace__preset">
+                    <input
+                      type="radio"
+                      name="compressionLevel"
+                      [checked]="compressionLevel() === preset.id"
+                      (change)="compressionLevel.set(preset.id)"
+                    />
+                    <span>
+                      <strong>{{ preset.label }}</strong>
+                      <small>{{ preset.description }}</small>
+                    </span>
+                  </label>
+                }
+              </div>
+            }
+            @case ('organize-pdf') {
+              <h2>Organize pages</h2>
+              <p>
+                Reorder pages by dragging thumbnails, delete unwanted pages, or rotate individual pages
+                before applying changes.
+              </p>
             }
             @case ('pdf-to-word') {
               <h2>Conversion</h2>
@@ -141,10 +177,10 @@
           <button
             type="button"
             class="workspace__process"
-            [disabled]="processing()"
+            [disabled]="processing() || (currentTool.usesPageOrganizer && (loadingPages() || organizePages().length === 0))"
             (click)="processTool()"
           >
-            {{ processing() ? 'Processing…' : currentTool.name }}
+            {{ processing() ? 'Processing…' : processButtonLabel() }}
           </button>
         </section>
       }
@@ -165,7 +201,15 @@
             </button>
           </div>
 
-          @if (!processedResult.previewable) {
+          @if (compressionSummary(); as summary) {
+            <p class="workspace__result-note">
+              Reduced from {{ formatFileSize(summary.originalSize) }} to
+              {{ formatFileSize(summary.newSize) }}
+              @if (summary.savedPercent > 0) {
+                ({{ summary.savedPercent }}% smaller)
+              }
+            </p>
+          } @else if (!processedResult.previewable) {
             <p class="workspace__result-note">Your file is ready to download.</p>
           }
         </section>

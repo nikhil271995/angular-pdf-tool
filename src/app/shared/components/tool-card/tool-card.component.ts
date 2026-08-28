@@ -13,6 +13,7 @@ export class ToolCardComponent {
 
   protected iconPath(icon: string): string {
     const icons: Record<string, string> = {
+      grid: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
       layers:
         'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
       scissors: 'M6 6l12 12M6 18L18 6M8 6a2 2 0 100-4 2 2 0 000 4zm8 16a2 2 0 100-4 2 2 0 000 4z',

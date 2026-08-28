@@ -5,15 +5,29 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { PdfFileService } from '../../core/services/pdf-file.service';
 import { PdfProcessingService } from '../../core/services/pdf-processing.service';
+import { PdfPageService } from '../../core/services/pdf-page.service';
 import { getToolById } from '../../shared/data/pdf-tools.registry';
 import { UploadZoneComponent } from '../../shared/components/upload-zone/upload-zone.component';
 import { PdfPreviewComponent } from '../../shared/components/pdf-preview/pdf-preview.component';
-import { SplitMode, ToolProcessResult } from '../../core/models/pdf-tool.model';
+import { PageOrganizerComponent } from '../../shared/components/page-organizer/page-organizer.component';
+import {
+  COMPRESSION_PRESETS,
+  CompressionLevel,
+  OrganizePageState,
+  SplitMode,
+  ToolProcessResult,
+} from '../../core/models/pdf-tool.model';
 import { downloadBlob, formatFileSize } from '../../core/utils/file-download.util';
 
 @Component({
   selector: 'app-tool-workspace',
-  imports: [RouterLink, FormsModule, UploadZoneComponent, PdfPreviewComponent],
+  imports: [
+    RouterLink,
+    FormsModule,
+    UploadZoneComponent,
+    PdfPreviewComponent,
+    PageOrganizerComponent,
+  ],
   templateUrl: './tool-workspace.component.html',
   styleUrl: './tool-workspace.component.css',
 })
@@ -21,24 +35,29 @@ export class ToolWorkspaceComponent implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly pdfFileService = inject(PdfFileService);
   private readonly pdfProcessingService = inject(PdfProcessingService);
+  private readonly pdfPageService = inject(PdfPageService);
 
   private readonly toolId = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('toolId') ?? '')),
     { initialValue: '' },
   );
 
+  protected readonly compressionPresets = COMPRESSION_PRESETS;
   protected readonly tool = computed(() => getToolById(this.toolId()));
   protected readonly uploadedFiles = this.pdfFileService.files;
   protected readonly splitMode = signal<SplitMode>('all');
   protected readonly rangeStart = signal(1);
   protected readonly rangeEnd = signal(1);
   protected readonly rotation = signal<90 | 180 | 270>(90);
+  protected readonly compressionLevel = signal<CompressionLevel>('medium');
   protected readonly password = signal('');
   protected readonly confirmPassword = signal('');
   protected readonly processing = signal(false);
+  protected readonly loadingPages = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly result = signal<ToolProcessResult | null>(null);
   protected readonly resultPreviewUrl = signal<string | null>(null);
+  protected readonly organizePages = signal<OrganizePageState[]>([]);
 
   protected readonly previewSource = computed(() => {
     const processed = this.result();
@@ -58,6 +77,24 @@ export class ToolWorkspaceComponent implements OnDestroy {
     return null;
   });
 
+  protected readonly compressionSummary = computed(() => {
+    const processed = this.result();
+
+    if (!processed?.originalSize) {
+      return null;
+    }
+
+    const savedBytes = processed.originalSize - processed.blob.size;
+    const savedPercent = Math.round((savedBytes / processed.originalSize) * 100);
+
+    return {
+      originalSize: processed.originalSize,
+      newSize: processed.blob.size,
+      savedBytes,
+      savedPercent: Math.max(savedPercent, 0),
+    };
+  });
+
   ngOnDestroy(): void {
     this.clearResultPreview();
     this.pdfFileService.clear();
@@ -72,6 +109,7 @@ export class ToolWorkspaceComponent implements OnDestroy {
 
     this.errorMessage.set(null);
     this.clearResult();
+    this.organizePages.set([]);
 
     if (currentTool.multipleFiles) {
       this.pdfFileService.addFiles(files);
@@ -79,17 +117,28 @@ export class ToolWorkspaceComponent implements OnDestroy {
     }
 
     this.pdfFileService.setFiles(files.slice(0, 1));
+
+    if (currentTool.usesPageOrganizer) {
+      void this.loadOrganizerPages(files[0]);
+    }
+  }
+
+  protected onOrganizePagesChange(pages: OrganizePageState[]): void {
+    this.organizePages.set(pages);
+    this.clearResult();
   }
 
   protected removeFile(index: number): void {
     this.errorMessage.set(null);
     this.clearResult();
+    this.organizePages.set([]);
     this.pdfFileService.removeFile(index);
   }
 
   protected clearFiles(): void {
     this.errorMessage.set(null);
     this.clearResult();
+    this.organizePages.set([]);
     this.pdfFileService.clear();
   }
 
@@ -108,6 +157,22 @@ export class ToolWorkspaceComponent implements OnDestroy {
       let processed: ToolProcessResult;
 
       switch (currentTool.id) {
+        case 'organize-pdf': {
+          const pages = this.organizePages();
+
+          if (pages.length === 0) {
+            throw new Error('Load page thumbnails before applying changes.');
+          }
+
+          processed = await this.pdfProcessingService.organizePages(
+            files[0].file,
+            pages.map((page) => ({
+              sourceIndex: page.sourceIndex,
+              rotation: page.rotation,
+            })),
+          );
+          break;
+        }
         case 'merge-pdf':
           if (files.length < 2) {
             throw new Error('Select at least two PDF files to merge.');
@@ -126,7 +191,10 @@ export class ToolWorkspaceComponent implements OnDestroy {
           processed = await this.pdfProcessingService.rotatePdf(files[0].file, this.rotation());
           break;
         case 'compress-pdf':
-          processed = await this.pdfProcessingService.compressPdf(files[0].file);
+          processed = await this.pdfProcessingService.compressPdf(
+            files[0].file,
+            this.compressionLevel(),
+          );
           break;
         case 'protect-pdf':
           if (!this.password()) {
@@ -200,6 +268,33 @@ export class ToolWorkspaceComponent implements OnDestroy {
   protected showProcessPanel(): boolean {
     const currentTool = this.tool();
     return !!currentTool && currentTool.id !== 'view-pdf';
+  }
+
+  protected processButtonLabel(): string {
+    const currentTool = this.tool();
+
+    if (!currentTool) {
+      return 'Process';
+    }
+
+    if (currentTool.id === 'organize-pdf') {
+      return 'Apply page changes';
+    }
+
+    return currentTool.name;
+  }
+
+  private async loadOrganizerPages(file: File): Promise<void> {
+    this.loadingPages.set(true);
+    this.errorMessage.set(null);
+
+    try {
+      this.organizePages.set(await this.pdfPageService.loadPageThumbnails(file));
+    } catch {
+      this.errorMessage.set('Unable to load page thumbnails for this PDF.');
+    } finally {
+      this.loadingPages.set(false);
+    }
   }
 
   private setResult(processed: ToolProcessResult): void {

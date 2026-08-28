@@ -1,5 +1,11 @@
 import { Injectable } from '@angular/core';
-import { SplitMode, ToolProcessResult } from '../models/pdf-tool.model';
+import {
+  CompressionLevel,
+  COMPRESSION_PRESETS,
+  OrganizePageEdit,
+  SplitMode,
+  ToolProcessResult,
+} from '../models/pdf-tool.model';
 import { replaceExtension } from '../utils/file-download.util';
 
 @Injectable({ providedIn: 'root' })
@@ -68,13 +74,75 @@ export class PdfProcessingService {
     return this.toPdfResult(await document.save(), replaceExtension(file.name, 'pdf'));
   }
 
-  async compressPdf(file: File): Promise<ToolProcessResult> {
+  async organizePages(file: File, pages: OrganizePageEdit[]): Promise<ToolProcessResult> {
+    if (pages.length === 0) {
+      throw new Error('Keep at least one page in the document.');
+    }
+
+    const { PDFDocument, degrees } = await import('pdf-lib');
+    const source = await PDFDocument.load(await file.arrayBuffer());
+    const output = await PDFDocument.create();
+
+    for (const pageEdit of pages) {
+      const [page] = await output.copyPages(source, [pageEdit.sourceIndex]);
+
+      if (pageEdit.rotation) {
+        page.setRotation(degrees(pageEdit.rotation));
+      }
+
+      output.addPage(page);
+    }
+
+    return this.toPdfResult(await output.save(), replaceExtension(file.name, 'pdf'));
+  }
+
+  async compressPdf(file: File, level: CompressionLevel): Promise<ToolProcessResult> {
+    const preset = COMPRESSION_PRESETS.find((item) => item.id === level) ?? COMPRESSION_PRESETS[1];
+    const pdfjs = await import('pdfjs-dist');
     const { PDFDocument } = await import('pdf-lib');
-    const document = await PDFDocument.load(await file.arrayBuffer());
-    return this.toPdfResult(
-      await document.save({ useObjectStreams: true }),
-      replaceExtension(file.name, 'pdf'),
-    );
+
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+      'pdfjs-dist/build/pdf.worker.min.mjs',
+      import.meta.url,
+    ).toString();
+
+    const originalSize = file.size;
+    const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+    const output = await PDFDocument.create();
+
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+      const page = await pdf.getPage(pageNumber);
+      const viewport = page.getViewport({ scale: preset.scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      const context = canvas.getContext('2d');
+
+      if (!context) {
+        throw new Error('Unable to render PDF page for compression.');
+      }
+
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvas, canvasContext: context, viewport }).promise;
+
+      const jpegBytes = await this.canvasToJpeg(canvas, preset.quality);
+      const embeddedImage = await output.embedJpg(jpegBytes);
+      const pdfPage = output.addPage([canvas.width, canvas.height]);
+      pdfPage.drawImage(embeddedImage, {
+        x: 0,
+        y: 0,
+        width: canvas.width,
+        height: canvas.height,
+      });
+    }
+
+    const bytes = await output.save({ useObjectStreams: true });
+
+    return {
+      ...this.toPdfResult(bytes, replaceExtension(file.name, 'pdf')),
+      originalSize,
+    };
   }
 
   async protectPdf(file: File, password: string): Promise<ToolProcessResult> {
@@ -199,6 +267,23 @@ export class PdfProcessingService {
     } finally {
       document.body.removeChild(container);
     }
+  }
+
+  private canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Uint8Array> {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(
+        async (blob) => {
+          if (!blob) {
+            reject(new Error('Failed to compress page image.'));
+            return;
+          }
+
+          resolve(new Uint8Array(await blob.arrayBuffer()));
+        },
+        'image/jpeg',
+        quality,
+      );
+    });
   }
 
   private toPdfResult(bytes: Uint8Array, fileName: string): ToolProcessResult {
